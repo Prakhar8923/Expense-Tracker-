@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports - Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📊 Spending Reports</h1>
+    <p class="subtitle">Visual analysis of your spending habits</p>
+</div>
+
+<!-- ========== HIGHEST EXPENSE CARD ========== -->
+{% if highest_expense %}
+<div class="highlight-card">
+    <span class="highlight-label">🔥 Highest Expense This Month</span>
+    <span class="highlight-value">{{ highest_expense.title }} — ₹{{ "%.2f"|format(highest_expense.amount) }}</span>
+    <span class="highlight-meta">{{ highest_expense.category }} • {{ highest_expense.date }}</span>
+</div>
+{% endif %}
+
+<!-- ========== CHARTS ========== -->
+<div class="charts-grid">
+    <!-- Pie Chart: Category Wise -->
+    <div class="chart-box">
+        <h2>🍩 Category Wise Spending</h2>
+        {% if category_summary %}
+            <canvas id="categoryChart"></canvas>
+        {% else %}
+            <p class="empty-state">No data for this month</p>
+        {% endif %}
+    </div>
+
+    <!-- Bar Chart: Daily Spending -->
+    <div class="chart-box">
+        <h2>📅 Daily Spending (This Month)</h2>
+        {% if daily_totals %}
+            <canvas id="dailyChart"></canvas>
+        {% else %}
+            <p class="empty-state">No data for this month</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Line Chart: Monthly Trend -->
+<div class="chart-box chart-full">
+    <h2>📈 Monthly Spending Trend (Last 6 Months)</h2>
+    <canvas id="monthlyChart"></canvas>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // ========== CHART COLORS ==========
+    const colors = [
+        '#6C63FF', '#FF6584', '#36D7B7', '#FFA726',
+        '#42A5F5', '#AB47BC', '#EF5350', '#66BB6A',
+        '#FFCA28', '#8D6E63'
+    ];
+
+    // ========== PIE CHART: Category Wise ==========
+    {% if category_summary %}
+    const categoryData = {{ category_summary | tojson }};
+    const categoryLabels = Object.keys(categoryData);
+    const categoryValues = Object.values(categoryData);
+
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: {
+            labels: categoryLabels,
+            datasets: [{
+                data: categoryValues,
+                backgroundColor: colors.slice(0, categoryLabels.length),
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { font: { family: 'Poppins', size: 12 } }
+                }
+            }
+        }
+    });
+    {% endif %}
+
+    // ========== BAR CHART: Daily Spending ==========
+    {% if daily_totals %}
+    const dailyData = {{ daily_totals | tojson }};
+    const dailyLabels = dailyData.map(d => d.day);
+    const dailyValues = dailyData.map(d => d.total);
+
+    new Chart(document.getElementById('dailyChart'), {
+        type: 'bar',
+        data: {
+            labels: dailyLabels,
+            datasets: [{
+                label: 'Amount (₹)',
+                data: dailyValues,
+                backgroundColor: '#6C63FF',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, ticks: { font: { family: 'Poppins' } } },
+                x: { ticks: { font: { family: 'Poppins', size: 10 } } }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+    {% endif %}
+
+    // ========== LINE CHART: Monthly Trend ==========
+    const monthlyData = {{ monthly_data | tojson }};
+    const monthLabels = monthlyData.map(d => d.month);
+    const monthValues = monthlyData.map(d => d.total);
+
+    new Chart(document.getElementById('monthlyChart'), {
+        type: 'line',
+        data: {
+            labels: monthLabels,
+            datasets: [{
+                label: 'Monthly Spending (₹)',
+                data: monthValues,
+                borderColor: '#6C63FF',
+                backgroundColor: 'rgba(108, 99, 255, 0.1)',
+                fill: true,
+                tension: 0.3,
+                pointBackgroundColor: '#6C63FF',
+                pointRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, ticks: { font: { family: 'Poppins' } } },
+                x: { ticks: { font: { family: 'Poppins' } } }
+            },
+            plugins: {
+                legend: {
+                    labels: { font: { family: 'Poppins' } }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
