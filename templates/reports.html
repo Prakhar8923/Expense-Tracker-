@@ -1,63 +1,73 @@
 {% extends 'base.html' %}
 
-{% block title %}Reports - Expense Tracker{% endblock %}
+{% block title %}Reports — Ledger{% endblock %}
 
 {% block content %}
 <div class="page-header">
-    <h1>📊 Spending Reports</h1>
-    <p class="subtitle">Visual analysis of your spending habits</p>
+    <div>
+        <h1>Spending Reports</h1>
+        <p class="subtitle">Visual breakdown of your expenses across categories and time</p>
+    </div>
 </div>
 
-<!-- ========== HIGHEST EXPENSE CARD ========== -->
+<!-- ========== HIGHEST EXPENSE CALLOUT ========== -->
 {% if highest_expense %}
 <div class="highlight-card">
-    <span class="highlight-label">🔥 Highest Expense This Month</span>
-    <span class="highlight-value">{{ highest_expense.title }} — ₹{{ "%.2f"|format(highest_expense.amount) }}</span>
-    <span class="highlight-meta">{{ highest_expense.category }} • {{ highest_expense.date }}</span>
+    <div class="highlight-left">
+        <span class="highlight-label">Largest Expense This Month</span>
+        <span class="highlight-title">{{ highest_expense.title }}</span>
+        <span class="highlight-meta">{{ highest_expense.category }} &middot; {{ highest_expense.date }}</span>
+    </div>
+    <div class="highlight-amount">₹{{ "%.2f"|format(highest_expense.amount) }}</div>
 </div>
 {% endif %}
 
 <!-- ========== CHARTS ========== -->
 <div class="charts-grid">
-    <!-- Pie Chart: Category Wise -->
     <div class="chart-box">
-        <h2>🍩 Category Wise Spending</h2>
+        <h2>By Category</h2>
         {% if category_summary %}
-            <canvas id="categoryChart"></canvas>
+            <div class="chart-canvas-wrap">
+                <canvas id="categoryChart"></canvas>
+            </div>
         {% else %}
-            <p class="empty-state">No data for this month</p>
+            <p class="empty-state">No data recorded for this month.</p>
         {% endif %}
     </div>
 
-    <!-- Bar Chart: Daily Spending -->
     <div class="chart-box">
-        <h2>📅 Daily Spending (This Month)</h2>
+        <h2>Daily Spending</h2>
         {% if daily_totals %}
-            <canvas id="dailyChart"></canvas>
+            <div class="chart-canvas-wrap">
+                <canvas id="dailyChart"></canvas>
+            </div>
         {% else %}
-            <p class="empty-state">No data for this month</p>
+            <p class="empty-state">No data recorded for this month.</p>
         {% endif %}
     </div>
 </div>
 
-<!-- Line Chart: Monthly Trend -->
-<div class="chart-box chart-full">
-    <h2>📈 Monthly Spending Trend (Last 6 Months)</h2>
-    <canvas id="monthlyChart"></canvas>
+<div class="chart-box">
+    <h2>Monthly Trend (Last 6 Months)</h2>
+    <div class="chart-canvas-wrap">
+        <canvas id="monthlyChart"></canvas>
+    </div>
 </div>
-
 {% endblock %}
 
 {% block scripts %}
 <script>
-    // ========== CHART COLORS ==========
-    const colors = [
-        '#6C63FF', '#FF6584', '#36D7B7', '#FFA726',
-        '#42A5F5', '#AB47BC', '#EF5350', '#66BB6A',
-        '#FFCA28', '#8D6E63'
+    // Refined muted palette matching the ledger theme
+    const palette = [
+        '#0F172A', '#059669', '#334155', '#0D9488',
+        '#475569', '#D97706', '#64748B', '#2563EB',
+        '#94A3B8', '#DC2626'
     ];
 
-    // ========== PIE CHART: Category Wise ==========
+    Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+    Chart.defaults.color = '#71717A';
+
+    // Category Doughnut Chart
     {% if category_summary %}
     const categoryData = {{ category_summary | tojson }};
     const categoryLabels = Object.keys(categoryData);
@@ -69,45 +79,59 @@
             labels: categoryLabels,
             datasets: [{
                 data: categoryValues,
-                backgroundColor: colors.slice(0, categoryLabels.length),
+                backgroundColor: palette.slice(0, categoryLabels.length),
                 borderWidth: 2,
-                borderColor: '#fff'
+                borderColor: '#FFFFFF'
             }]
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
             plugins: {
                 legend: {
                     position: 'bottom',
-                    labels: { font: { family: 'Poppins', size: 12 } }
+                    labels: {
+                        boxWidth: 10,
+                        usePointStyle: true,
+                        pointStyle: 'circle',
+                        padding: 14,
+                        font: { size: 12 }
+                    }
                 }
             }
         }
     });
     {% endif %}
 
-    // ========== BAR CHART: Daily Spending ==========
+    // Daily Spending Bar Chart
     {% if daily_totals %}
     const dailyData = {{ daily_totals | tojson }};
-    const dailyLabels = dailyData.map(d => d.day);
-    const dailyValues = dailyData.map(d => d.total);
-
     new Chart(document.getElementById('dailyChart'), {
         type: 'bar',
         data: {
-            labels: dailyLabels,
+            labels: dailyData.map(d => d.day),
             datasets: [{
-                label: 'Amount (₹)',
-                data: dailyValues,
-                backgroundColor: '#6C63FF',
-                borderRadius: 4
+                label: 'Spent (₹)',
+                data: dailyData.map(d => d.total),
+                backgroundColor: '#0F172A',
+                borderRadius: 3
             }]
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
             scales: {
-                y: { beginAtZero: true, ticks: { font: { family: 'Poppins' } } },
-                x: { ticks: { font: { family: 'Poppins', size: 10 } } }
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#F4F4F5' },
+                    border: { display: false }
+                },
+                x: {
+                    grid: { display: false },
+                    border: { display: false },
+                    ticks: { font: { size: 10 } }
+                }
             },
             plugins: {
                 legend: { display: false }
@@ -116,36 +140,41 @@
     });
     {% endif %}
 
-    // ========== LINE CHART: Monthly Trend ==========
+    // Monthly Trend Line Chart
     const monthlyData = {{ monthly_data | tojson }};
-    const monthLabels = monthlyData.map(d => d.month);
-    const monthValues = monthlyData.map(d => d.total);
-
     new Chart(document.getElementById('monthlyChart'), {
         type: 'line',
         data: {
-            labels: monthLabels,
+            labels: monthlyData.map(d => d.month),
             datasets: [{
                 label: 'Monthly Spending (₹)',
-                data: monthValues,
-                borderColor: '#6C63FF',
-                backgroundColor: 'rgba(108, 99, 255, 0.1)',
+                data: monthlyData.map(d => d.total),
+                borderColor: '#0F172A',
+                backgroundColor: 'rgba(15, 23, 42, 0.06)',
+                borderWidth: 2,
                 fill: true,
                 tension: 0.3,
-                pointBackgroundColor: '#6C63FF',
-                pointRadius: 5
+                pointBackgroundColor: '#0F172A',
+                pointRadius: 4,
+                pointHoverRadius: 6
             }]
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
             scales: {
-                y: { beginAtZero: true, ticks: { font: { family: 'Poppins' } } },
-                x: { ticks: { font: { family: 'Poppins' } } }
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#F4F4F5' },
+                    border: { display: false }
+                },
+                x: {
+                    grid: { display: false },
+                    border: { display: false }
+                }
             },
             plugins: {
-                legend: {
-                    labels: { font: { family: 'Poppins' } }
-                }
+                legend: { display: false }
             }
         }
     });

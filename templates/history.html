@@ -1,18 +1,31 @@
 {% extends 'base.html' %}
 
-{% block title %}Expense History - Expense Tracker{% endblock %}
+{% block title %}History — Ledger{% endblock %}
 
 {% block content %}
 <div class="page-header">
-    <h1>📋 Expense History</h1>
-    <p class="subtitle">View, filter, and manage all your expenses</p>
+    <div>
+        <h1>Expense History</h1>
+        <p class="subtitle">Filter, sort, and export your recorded transactions</p>
+    </div>
+
+    {% if expenses %}
+    <a href="{{ url_for('export') }}" class="btn btn-secondary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Export CSV</span>
+    </a>
+    {% endif %}
 </div>
 
 <!-- ========== FILTERS ========== -->
 <div class="filter-bar">
     <form method="GET" action="{{ url_for('history') }}" class="filter-form">
         <div class="filter-group">
-            <label for="category">Category:</label>
+            <label for="category">Category</label>
             <select name="category" id="category" onchange="this.form.submit()">
                 <option value="all" {% if filter_category == 'all' %}selected{% endif %}>All Categories</option>
                 {% for cat in categories %}
@@ -22,7 +35,7 @@
         </div>
 
         <div class="filter-group">
-            <label for="month">Month:</label>
+            <label for="month">Month</label>
             <select name="month" id="month" onchange="this.form.submit()">
                 <option value="all" {% if filter_month == 'all' %}selected{% endif %}>All Months</option>
                 {% for m in months %}
@@ -32,20 +45,20 @@
         </div>
 
         <div class="filter-group">
-            <label for="sort">Sort By:</label>
+            <label for="sort">Sort</label>
             <select name="sort" id="sort" onchange="this.form.submit()">
-                <option value="date_desc" {% if sort_by == 'date_desc' %}selected{% endif %}>Newest First</option>
-                <option value="date_asc" {% if sort_by == 'date_asc' %}selected{% endif %}>Oldest First</option>
-                <option value="amount_desc" {% if sort_by == 'amount_desc' %}selected{% endif %}>Highest Amount</option>
-                <option value="amount_asc" {% if sort_by == 'amount_asc' %}selected{% endif %}>Lowest Amount</option>
+                <option value="date_desc" {% if sort_by == 'date_desc' %}selected{% endif %}>Newest first</option>
+                <option value="date_asc" {% if sort_by == 'date_asc' %}selected{% endif %}>Oldest first</option>
+                <option value="amount_desc" {% if sort_by == 'amount_desc' %}selected{% endif %}>Highest amount</option>
+                <option value="amount_asc" {% if sort_by == 'amount_asc' %}selected{% endif %}>Lowest amount</option>
             </select>
         </div>
     </form>
 </div>
 
-<!-- ========== TOTAL BAR ========== -->
+<!-- ========== SUMMARY STRIP ========== -->
 <div class="total-bar">
-    <span>Showing <strong>{{ expenses|length }}</strong> expense(s)</span>
+    <span>Showing <strong>{{ expenses|length }}</strong> transaction(s)</span>
     <span>Total: <strong>₹{{ "%.2f"|format(filtered_total) }}</strong></span>
 </div>
 
@@ -58,9 +71,9 @@
                 <th>Date</th>
                 <th>Title</th>
                 <th>Category</th>
-                <th>Amount</th>
                 <th>Note</th>
-                <th>Action</th>
+                <th class="text-right">Amount</th>
+                <th class="text-right">Action</th>
             </tr>
         </thead>
         <tbody>
@@ -69,13 +82,18 @@
                 <td class="td-date">{{ exp.date }}</td>
                 <td class="td-title">{{ exp.title }}</td>
                 <td><span class="category-badge">{{ exp.category }}</span></td>
-                <td class="td-amount">₹{{ "%.2f"|format(exp.amount) }}</td>
-                <td class="td-note">{{ exp.get('note', '-') or '-' }}</td>
-                <td>
-                    <a href="{{ url_for('delete_expense', expense_id=exp.id) }}" 
-                       class="btn-delete" 
-                       onclick="return confirm('Are you sure you want to delete this expense?')">
-                        🗑️
+                <td class="td-note">{{ exp.get('note', '-') or '—' }}</td>
+                <td class="td-amount text-right">₹{{ "%.2f"|format(exp.amount) }}</td>
+                <td class="text-right">
+                    <a href="{{ url_for('delete_expense', expense_id=exp.id) }}"
+                       class="btn-delete"
+                       title="Delete expense"
+                       aria-label="Delete {{ exp.title }}"
+                       onclick="return confirm('Delete this expense?')">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                        </svg>
                     </a>
                 </td>
             </tr>
@@ -85,16 +103,8 @@
 </div>
 {% else %}
 <div class="empty-state-box">
-    <p>😕 No expenses found with the selected filters.</p>
-    <a href="{{ url_for('add_expense') }}" class="btn btn-primary">➕ Add Expense</a>
+    <p>No expenses match the selected filters.</p>
+    <a href="{{ url_for('add_expense') }}" class="btn btn-primary">New Expense</a>
 </div>
 {% endif %}
-
-<!-- ========== EXPORT BUTTON ========== -->
-{% if expenses %}
-<div class="export-section">
-    <a href="{{ url_for('export') }}" class="btn btn-secondary">📥 Export to CSV</a>
-</div>
-{% endif %}
-
 {% endblock %}

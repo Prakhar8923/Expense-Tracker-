@@ -3,39 +3,53 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Expense Tracker{% endblock %}</title>
-    
-    <!-- Google Fonts - Using Poppins for clean look -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Chart.js for graphs (loaded from CDN) -->
+    <title>{% block title %}Ledger — Expense Tracker{% endblock %}</title>
+
+    <!-- Inter font for crisp numbers and clean typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart.js for reports -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    
-    <!-- Our custom CSS -->
+
+    <!-- Custom stylesheet -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
     <!-- ========== NAVIGATION BAR ========== -->
-    <nav class="navbar">
-        <div class="nav-brand">
-            <span class="nav-icon">💰</span>
-            <span class="nav-title">ExpenseTracker</span>
+    <header class="navbar">
+        <div class="nav-inner">
+            <a href="{{ url_for('dashboard') }}" class="nav-brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+                        <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+                    </svg>
+                </span>
+                <span>Ledger</span>
+            </a>
+
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    Overview
+                </a>
+                <a href="{{ url_for('history') }}" class="nav-link {% if request.endpoint == 'history' %}active{% endif %}">
+                    History
+                </a>
+                <a href="{{ url_for('reports') }}" class="nav-link {% if request.endpoint == 'reports' %}active{% endif %}">
+                    Reports
+                </a>
+            </nav>
+
+            <a href="{{ url_for('add_expense') }}" class="nav-cta">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                <span>New Expense</span>
+            </a>
         </div>
-        <div class="nav-links">
-            <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
-                🏠 Dashboard
-            </a>
-            <a href="{{ url_for('add_expense') }}" class="nav-link {% if request.endpoint == 'add_expense' %}active{% endif %}">
-                ➕ Add Expense
-            </a>
-            <a href="{{ url_for('history') }}" class="nav-link {% if request.endpoint == 'history' %}active{% endif %}">
-                📋 History
-            </a>
-            <a href="{{ url_for('reports') }}" class="nav-link {% if request.endpoint == 'reports' %}active{% endif %}">
-                📊 Reports
-            </a>
-        </div>
-    </nav>
+    </header>
 
     <!-- ========== FLASH MESSAGES ========== -->
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -43,8 +57,12 @@
             <div class="flash-container">
                 {% for category, message in messages %}
                     <div class="flash-message flash-{{ category }}">
-                        {{ message }}
-                        <span class="flash-close" onclick="this.parentElement.remove()">✕</span>
+                        <span>{{ message }}</span>
+                        <span class="flash-close" onclick="this.parentElement.remove()" role="button" aria-label="Dismiss">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 6 6 18M6 6l12 12"/>
+                            </svg>
+                        </span>
                     </div>
                 {% endfor %}
             </div>
@@ -58,10 +76,9 @@
 
     <!-- ========== FOOTER ========== -->
     <footer class="footer">
-        <p>Personal Expense Tracker &copy; 2026 | BCA Final Year Project</p>
+        <p>Personal Expense Tracker &middot; BCA Final Year Project</p>
     </footer>
 
-    <!-- Our custom JavaScript -->
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
     {% block scripts %}{% endblock %}
 </body>

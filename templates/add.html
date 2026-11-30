@@ -1,84 +1,83 @@
 {% extends 'base.html' %}
 
-{% block title %}Add Expense - Expense Tracker{% endblock %}
+{% block title %}New Expense — Ledger{% endblock %}
 
 {% block content %}
 <div class="page-header">
-    <h1>➕ Add New Expense</h1>
-    <p class="subtitle">Fill in the details below to record your expense</p>
+    <div>
+        <h1>New Expense</h1>
+        <p class="subtitle">Record a transaction to your personal ledger</p>
+    </div>
 </div>
 
 <div class="form-container">
     <form method="POST" action="{{ url_for('add_expense') }}" class="expense-form">
-        
-        <!-- Expense Title -->
         <div class="form-group">
-            <label for="title">Expense Title <span class="required">*</span></label>
-            <input 
-                type="text" 
-                id="title" 
-                name="title" 
-                placeholder="e.g., Lunch at canteen, Bus ticket, Notebook..."
+            <label for="title">Title <span class="required">*</span></label>
+            <input
+                type="text"
+                id="title"
+                name="title"
+                placeholder="e.g., Lunch, Metro card recharge, Textbooks"
                 required
                 autocomplete="off"
             >
         </div>
 
-        <!-- Amount -->
-        <div class="form-group">
-            <label for="amount">Amount (₹) <span class="required">*</span></label>
-            <input 
-                type="number" 
-                id="amount" 
-                name="amount" 
-                placeholder="e.g., 150"
-                min="1" 
-                step="0.01"
-                required
-            >
+        <div class="form-row">
+            <div class="form-group">
+                <label for="amount">Amount <span class="required">*</span></label>
+                <div class="input-prefix-wrap">
+                    <span class="input-prefix">₹</span>
+                    <input
+                        type="number"
+                        id="amount"
+                        name="amount"
+                        placeholder="0.00"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="date">Date <span class="required">*</span></label>
+                <input
+                    type="date"
+                    id="date"
+                    name="date"
+                    required
+                >
+            </div>
         </div>
 
-        <!-- Category -->
         <div class="form-group">
             <label for="category">Category <span class="required">*</span></label>
             <select id="category" name="category" required>
-                <option value="">-- Select Category --</option>
+                <option value="">Select a category</option>
                 {% for cat in categories %}
                     <option value="{{ cat }}">{{ cat }}</option>
                 {% endfor %}
             </select>
         </div>
 
-        <!-- Date -->
-        <div class="form-group">
-            <label for="date">Date <span class="required">*</span></label>
-            <input 
-                type="date" 
-                id="date" 
-                name="date" 
-                required
-            >
-        </div>
-
-        <!-- Note (Optional) -->
         <div class="form-group">
             <label for="note">Note <span class="optional">(optional)</span></label>
-            <textarea 
-                id="note" 
-                name="note" 
-                placeholder="Any additional details about this expense..."
+            <textarea
+                id="note"
+                name="note"
+                placeholder="Add any extra context..."
                 rows="3"
             ></textarea>
         </div>
 
-        <!-- Submit Button -->
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">💾 Save Expense</button>
+            <button type="submit" class="btn btn-primary">Save Expense</button>
             <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
         </div>
     </form>
 </div>
-
 {% endblock %}
 
 {% block scripts %}

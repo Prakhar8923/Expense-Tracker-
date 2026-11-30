@@ -1,93 +1,102 @@
 {% extends 'base.html' %}
 
-{% block title %}Dashboard - Expense Tracker{% endblock %}
+{% block title %}Overview — Ledger{% endblock %}
 
 {% block content %}
 <div class="page-header">
-    <h1>📊 Dashboard</h1>
-    <p class="subtitle">Your spending overview for <strong>{{ current_month }}</strong></p>
+    <div>
+        <h1>Overview</h1>
+        <p class="subtitle">Spending summary for {{ current_month }}</p>
+    </div>
 </div>
 
-<!-- ========== SUMMARY CARDS ========== -->
+<!-- ========== KPI SUMMARY STRIP ========== -->
 <div class="cards-grid">
-    <div class="card card-primary">
-        <div class="card-icon">💸</div>
-        <div class="card-info">
-            <h3>This Month</h3>
-            <p class="card-amount">₹{{ "%.2f"|format(monthly_total) }}</p>
-        </div>
+    <div class="card">
+        <div class="card-label">This Month</div>
+        <div class="card-amount">₹{{ "%.2f"|format(monthly_total) }}</div>
+        <div class="card-meta">{{ current_month }}</div>
     </div>
 
-    <div class="card card-secondary">
-        <div class="card-icon">📦</div>
-        <div class="card-info">
-            <h3>Total Expenses</h3>
-            <p class="card-amount">{{ expense_count }}</p>
-        </div>
+    <div class="card">
+        <div class="card-label">All-Time Spent</div>
+        <div class="card-amount">₹{{ "%.2f"|format(total_all_time) }}</div>
+        <div class="card-meta">Cumulative total</div>
     </div>
 
-    <div class="card card-accent">
-        <div class="card-icon">🏦</div>
-        <div class="card-info">
-            <h3>All Time Spent</h3>
-            <p class="card-amount">₹{{ "%.2f"|format(total_all_time) }}</p>
-        </div>
+    <div class="card">
+        <div class="card-label">Transactions</div>
+        <div class="card-amount">{{ expense_count }}</div>
+        <div class="card-meta">Total recorded</div>
     </div>
 
-    <div class="card card-info">
-        <div class="card-icon">📂</div>
-        <div class="card-info">
-            <h3>Categories Used</h3>
-            <p class="card-amount">{{ category_summary|length }}</p>
-        </div>
+    <div class="card">
+        <div class="card-label">Active Categories</div>
+        <div class="card-amount">{{ category_summary|length }}</div>
+        <div class="card-meta">Used this month</div>
     </div>
 </div>
 
-<!-- ========== CATEGORY BREAKDOWN & RECENT EXPENSES ========== -->
+<!-- ========== CATEGORY BREAKDOWN & RECENT TRANSACTIONS ========== -->
 <div class="dashboard-grid">
-    <!-- Category Breakdown -->
-    <div class="section-box">
-        <h2>📂 Category Breakdown</h2>
+    <section class="section-box">
+        <div class="section-header">
+            <h2>Spending by Category</h2>
+            <a href="{{ url_for('reports') }}" class="view-all-link">
+                <span>Reports</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+
         {% if category_summary %}
             <div class="category-list">
                 {% for category, amount in category_summary.items() %}
-                <div class="category-item">
-                    <div class="category-name">{{ category }}</div>
+                <div>
+                    <div class="category-row-top">
+                        <span class="category-name">{{ category }}</span>
+                        <span class="category-amount">₹{{ "%.2f"|format(amount) }}</span>
+                    </div>
                     <div class="category-bar-container">
                         <div class="category-bar" style="width: {{ (amount / monthly_total * 100) if monthly_total > 0 else 0 }}%"></div>
                     </div>
-                    <div class="category-amount">₹{{ "%.2f"|format(amount) }}</div>
                 </div>
                 {% endfor %}
             </div>
         {% else %}
-            <p class="empty-state">No expenses this month. Start by adding one! ➕</p>
+            <p class="empty-state">No expenses recorded for {{ current_month }} yet.</p>
         {% endif %}
-    </div>
+    </section>
 
-    <!-- Recent Expenses -->
-    <div class="section-box">
-        <h2>🕐 Recent Expenses</h2>
+    <section class="section-box">
+        <div class="section-header">
+            <h2>Recent Transactions</h2>
+            {% if recent_expenses %}
+            <a href="{{ url_for('history') }}" class="view-all-link">
+                <span>View all</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+            </a>
+            {% endif %}
+        </div>
+
         {% if recent_expenses %}
             <div class="expense-list">
                 {% for exp in recent_expenses %}
                 <div class="expense-item">
                     <div class="expense-left">
                         <span class="expense-title">{{ exp.title }}</span>
-                        <span class="expense-meta">{{ exp.category }} • {{ exp.date }}</span>
+                        <span class="expense-meta">{{ exp.category }} &middot; {{ exp.date }}</span>
                     </div>
                     <div class="expense-amount">₹{{ "%.2f"|format(exp.amount) }}</div>
                 </div>
                 {% endfor %}
             </div>
-            <a href="{{ url_for('history') }}" class="view-all-link">View All →</a>
         {% else %}
-            <p class="empty-state">No expenses yet. Add your first expense!</p>
+            <p class="empty-state">No transactions yet. Click "New Expense" to add your first entry.</p>
         {% endif %}
-    </div>
+    </section>
 </div>
-
-<!-- ========== QUICK ADD BUTTON ========== -->
-<a href="{{ url_for('add_expense') }}" class="fab" title="Add Expense">➕</a>
-
 {% endblock %}
