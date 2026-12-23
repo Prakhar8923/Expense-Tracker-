@@ -63,7 +63,6 @@ def dashboard():
 
     # Total of all time
     total_all_time = sum(exp['amount'] for exp in expenses)
-
     return render_template(
         'index.html',
         current_month=current_month,
