@@ -5,84 +5,153 @@
 {% block content %}
 <div class="page-header">
     <div>
+        <div class="page-eyebrow">Quick Entry</div>
         <h1>New Expense</h1>
-        <p class="subtitle">Record a transaction to your personal ledger</p>
+        <p class="subtitle">Record a new transaction to your personal ledger</p>
     </div>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span>Back to Overview</span>
+    </a>
 </div>
 
-<div class="form-container">
-    <form method="POST" action="{{ url_for('add_expense') }}" class="expense-form">
-        <div class="form-group">
-            <label for="title">Title <span class="required">*</span></label>
-            <input
-                type="text"
-                id="title"
-                name="title"
-                placeholder="e.g., Lunch, Metro card recharge, Textbooks"
-                required
-                autocomplete="off"
-            >
-        </div>
-
-        <div class="form-row">
+<div class="form-layout">
+    <div class="form-container">
+        <form method="POST" action="{{ url_for('add_expense') }}" class="expense-form">
             <div class="form-group">
-                <label for="amount">Amount <span class="required">*</span></label>
-                <div class="input-prefix-wrap">
-                    <span class="input-prefix">₹</span>
+                <label for="title">Title <span class="required">*</span></label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="e.g., Lunch at canteen, Metro card recharge, Textbooks"
+                    required
+                    autofocus
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="amount">Amount <span class="required">*</span></label>
+                    <div class="input-prefix-wrap">
+                        <span class="input-prefix">₹</span>
+                        <input
+                            type="number"
+                            id="amount"
+                            name="amount"
+                            placeholder="0.00"
+                            min="0.01"
+                            step="0.01"
+                            required
+                        >
+                    </div>
+                    <div class="quick-chips" aria-label="Quick amount presets">
+                        <button type="button" class="chip-btn" data-amount="50">+₹50</button>
+                        <button type="button" class="chip-btn" data-amount="100">+₹100</button>
+                        <button type="button" class="chip-btn" data-amount="250">+₹250</button>
+                        <button type="button" class="chip-btn" data-amount="500">+₹500</button>
+                        <button type="button" class="chip-btn" data-amount="1000">+₹1,000</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Date <span class="required">*</span></label>
                     <input
-                        type="number"
-                        id="amount"
-                        name="amount"
-                        placeholder="0.00"
-                        min="0.01"
-                        step="0.01"
+                        type="date"
+                        id="date"
+                        name="date"
                         required
                     >
                 </div>
             </div>
 
             <div class="form-group">
-                <label for="date">Date <span class="required">*</span></label>
-                <input
-                    type="date"
-                    id="date"
-                    name="date"
-                    required
-                >
+                <label for="category">Category <span class="required">*</span></label>
+                <input type="hidden" id="category" name="category" required>
+                <div class="cat-pill-grid" id="categoryPills" role="radiogroup" aria-label="Expense category">
+                    {% for cat in categories %}
+                    <button type="button" class="cat-pill" data-category="{{ cat }}" data-value="{{ cat }}">
+                        <span class="category-dot"></span>
+                        <span>{{ cat }}</span>
+                    </button>
+                    {% endfor %}
+                </div>
             </div>
-        </div>
 
-        <div class="form-group">
-            <label for="category">Category <span class="required">*</span></label>
-            <select id="category" name="category" required>
-                <option value="">Select a category</option>
-                {% for cat in categories %}
-                    <option value="{{ cat }}">{{ cat }}</option>
-                {% endfor %}
-            </select>
-        </div>
+            <div class="form-group">
+                <label for="note">Note <span class="optional">(optional)</span></label>
+                <textarea
+                    id="note"
+                    name="note"
+                    placeholder="Add payment method, receipt reference, or extra context..."
+                    rows="3"
+                ></textarea>
+            </div>
 
-        <div class="form-group">
-            <label for="note">Note <span class="optional">(optional)</span></label>
-            <textarea
-                id="note"
-                name="note"
-                placeholder="Add any extra context..."
-                rows="3"
-            ></textarea>
-        </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    <span>Save Expense</span>
+                </button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
 
-        <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Save Expense</button>
-            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
-        </div>
-    </form>
+    <aside class="tips-card">
+        <h3>Smart Entry Tips</h3>
+        <ul class="tips-list">
+            <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                <span>Use the <strong>+₹50 / +₹100 / +₹500</strong> chips to quickly increment or fill common amounts.</span>
+            </li>
+            <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <span>Made a typo? You can edit any transaction later directly from the <strong>History</strong> page.</span>
+            </li>
+            <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Export your complete expense ledger to CSV anytime for Excel or Google Sheets.</span>
+            </li>
+        </ul>
+    </aside>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-    // Set today's date as default in the date field
     document.getElementById('date').valueAsDate = new Date();
+
+    // Quick amount chips
+    const amountInput = document.getElementById('amount');
+    document.querySelectorAll('.chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const addVal = parseFloat(btn.dataset.amount);
+            const current = parseFloat(amountInput.value) || 0;
+            amountInput.value = (current + addVal).toFixed(2);
+            amountInput.focus();
+        });
+    });
+
+    // Category pill selector
+    const hiddenCat = document.getElementById('category');
+    const pills = document.querySelectorAll('#categoryPills .cat-pill');
+    pills.forEach(pill => {
+        pill.addEventListener('click', () => {
+            pills.forEach(p => p.classList.remove('selected'));
+            pill.classList.add('selected');
+            hiddenCat.value = pill.dataset.value;
+        });
+    });
+
+    // Form validation check for category pill
+    document.querySelector('.expense-form').addEventListener('submit', (e) => {
+        if (!hiddenCat.value) {
+            e.preventDefault();
+            pills[0].focus();
+            alert('Please select a category.');
+        }
+    });
 </script>
 {% endblock %}

@@ -5,25 +5,46 @@
 {% block content %}
 <div class="page-header">
     <div>
+        <div class="page-eyebrow">Ledger Records</div>
         <h1>Expense History</h1>
-        <p class="subtitle">Filter, sort, and export your recorded transactions</p>
+        <p class="subtitle">Search, filter, edit, and export your recorded transactions</p>
     </div>
 
-    {% if expenses %}
-    <a href="{{ url_for('export') }}" class="btn btn-secondary">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
-        </svg>
-        <span>Export CSV</span>
-    </a>
-    {% endif %}
+    <div class="header-actions">
+        {% if expenses %}
+        <a href="{{ url_for('export') }}" class="btn btn-secondary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Export CSV</span>
+        </a>
+        {% endif %}
+        <a href="{{ url_for('add_expense') }}" class="btn btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>New Expense</span>
+        </a>
+    </div>
 </div>
 
 <!-- ========== FILTERS ========== -->
 <div class="filter-bar">
-    <form method="GET" action="{{ url_for('history') }}" class="filter-form">
+    <form method="GET" action="{{ url_for('history') }}" class="filter-form" id="filterForm">
+        <div class="filter-group">
+            <label for="search">Search</label>
+            <div class="search-input-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input
+                    type="search"
+                    name="q"
+                    id="search"
+                    value="{{ search_query }}"
+                    placeholder="Search title, note... (press /)"
+                >
+            </div>
+        </div>
+
         <div class="filter-group">
             <label for="category">Category</label>
             <select name="category" id="category" onchange="this.form.submit()">
@@ -53,13 +74,17 @@
                 <option value="amount_asc" {% if sort_by == 'amount_asc' %}selected{% endif %}>Lowest amount</option>
             </select>
         </div>
+
+        {% if search_query or filter_category != 'all' or filter_month != 'all' or sort_by != 'date_desc' %}
+        <a href="{{ url_for('history') }}" class="btn btn-secondary btn-sm">Reset</a>
+        {% endif %}
     </form>
 </div>
 
 <!-- ========== SUMMARY STRIP ========== -->
 <div class="total-bar">
     <span>Showing <strong>{{ expenses|length }}</strong> transaction(s)</span>
-    <span>Total: <strong>₹{{ "%.2f"|format(filtered_total) }}</strong></span>
+    <span>Filtered Total: <strong>₹{{ filtered_total|inr }}</strong></span>
 </div>
 
 <!-- ========== EXPENSES TABLE ========== -->
@@ -73,28 +98,52 @@
                 <th>Category</th>
                 <th>Note</th>
                 <th class="text-right">Amount</th>
-                <th class="text-right">Action</th>
+                <th class="text-right">Actions</th>
             </tr>
         </thead>
         <tbody>
             {% for exp in expenses %}
             <tr>
-                <td class="td-date">{{ exp.date }}</td>
+                <td class="td-date">{{ exp.date|pretty_date }}</td>
                 <td class="td-title">{{ exp.title }}</td>
-                <td><span class="category-badge">{{ exp.category }}</span></td>
-                <td class="td-note">{{ exp.get('note', '-') or '—' }}</td>
-                <td class="td-amount text-right">₹{{ "%.2f"|format(exp.amount) }}</td>
+                <td>
+                    <span class="category-badge" data-category="{{ exp.category }}">
+                        <span class="category-dot"></span>
+                        <span>{{ exp.category }}</span>
+                    </span>
+                </td>
+                <td class="td-note" title="{{ exp.get('note', '') }}">{{ exp.get('note', '') or '—' }}</td>
+                <td class="td-amount text-right">₹{{ exp.amount|inr }}</td>
                 <td class="text-right">
-                    <a href="{{ url_for('delete_expense', expense_id=exp.id) }}"
-                       class="btn-delete"
-                       title="Delete expense"
-                       aria-label="Delete {{ exp.title }}"
-                       onclick="return confirm('Delete this expense?')">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="3 6 5 6 21 6"/>
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                        </svg>
-                    </a>
+                    <div class="row-actions">
+                        <button
+                            type="button"
+                            class="btn-icon btn-edit"
+                            title="Edit expense"
+                            aria-label="Edit {{ exp.title }}"
+                            data-id="{{ exp.id }}"
+                            data-title="{{ exp.title }}"
+                            data-amount="{{ exp.amount }}"
+                            data-category="{{ exp.category }}"
+                            data-date="{{ exp.date }}"
+                            data-note="{{ exp.get('note', '') }}"
+                        >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn-icon btn-delete"
+                            title="Delete expense"
+                            aria-label="Delete {{ exp.title }}"
+                            data-delete-url="{{ url_for('delete_expense', expense_id=exp.id) }}"
+                            data-delete-title="{{ exp.title }}"
+                        >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"/>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                            </svg>
+                        </button>
+                    </div>
                 </td>
             </tr>
             {% endfor %}
@@ -103,8 +152,133 @@
 </div>
 {% else %}
 <div class="empty-state-box">
-    <p>No expenses match the selected filters.</p>
-    <a href="{{ url_for('add_expense') }}" class="btn btn-primary">New Expense</a>
+    <div class="empty-state-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    </div>
+    <p>No expenses match your current filters.</p>
+    <a href="{{ url_for('add_expense') }}" class="btn btn-primary">Record New Expense</a>
 </div>
 {% endif %}
+
+<!-- ========== EDIT EXPENSE MODAL ========== -->
+<div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3 id="editModalTitle">Edit Expense</h3>
+            <button type="button" class="btn-icon modal-close" aria-label="Close modal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <form method="POST" id="editForm" class="expense-form">
+            <div class="form-group">
+                <label for="editTitle">Title <span class="required">*</span></label>
+                <input type="text" id="editTitle" name="title" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="editAmount">Amount <span class="required">*</span></label>
+                    <div class="input-prefix-wrap">
+                        <span class="input-prefix">₹</span>
+                        <input type="number" id="editAmount" name="amount" min="0.01" step="0.01" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editDate">Date <span class="required">*</span></label>
+                    <input type="date" id="editDate" name="date" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="editCategory">Category <span class="required">*</span></label>
+                <select id="editCategory" name="category" required>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="editNote">Note <span class="optional">(optional)</span></label>
+                <textarea id="editNote" name="note" rows="2"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary modal-close">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ========== DELETE CONFIRMATION MODAL ========== -->
+<div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3 id="deleteModalTitle">Delete Expense</h3>
+            <button type="button" class="btn-icon modal-close" aria-label="Close modal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <p class="modal-desc">Are you sure you want to permanently delete <strong id="deleteTargetName"></strong>? This action cannot be undone.</p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary modal-close">Cancel</button>
+            <a href="#" id="confirmDeleteBtn" class="btn btn-danger">Delete Expense</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Focus search with '/' shortcut
+    document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+            e.preventDefault();
+            document.getElementById('search')?.focus();
+        }
+    });
+
+    // Edit Modal
+    const editModal = document.getElementById('editModal');
+    const editForm = document.getElementById('editForm');
+    document.querySelectorAll('.btn-edit').forEach(btn => {
+        btn.addEventListener('click', () => {
+            editForm.action = `/edit/${btn.dataset.id}`;
+            document.getElementById('editTitle').value = btn.dataset.title;
+            document.getElementById('editAmount').value = btn.dataset.amount;
+            document.getElementById('editDate').value = btn.dataset.date;
+            document.getElementById('editCategory').value = btn.dataset.category;
+            document.getElementById('editNote').value = btn.dataset.note;
+            editModal.classList.add('open');
+        });
+    });
+
+    // Delete Modal
+    const deleteModal = document.getElementById('deleteModal');
+    const deleteTargetName = document.getElementById('deleteTargetName');
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+    document.querySelectorAll('.btn-delete').forEach(btn => {
+        btn.addEventListener('click', () => {
+            deleteTargetName.textContent = `"${btn.dataset.deleteTitle}"`;
+            confirmDeleteBtn.href = btn.dataset.deleteUrl;
+            deleteModal.classList.add('open');
+        });
+    });
+
+    // Close modals
+    document.querySelectorAll('.modal-close').forEach(btn => {
+        btn.addEventListener('click', () => {
+            editModal.classList.remove('open');
+            deleteModal.classList.remove('open');
+        });
+    });
+    [editModal, deleteModal].forEach(modal => {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('open');
+        });
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            editModal.classList.remove('open');
+            deleteModal.classList.remove('open');
+        }
+    });
+</script>
 {% endblock %}

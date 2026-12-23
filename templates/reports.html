@@ -5,8 +5,41 @@
 {% block content %}
 <div class="page-header">
     <div>
+        <div class="page-eyebrow">Analytics &middot; {{ current_month }}</div>
         <h1>Spending Reports</h1>
-        <p class="subtitle">Visual breakdown of your expenses across categories and time</p>
+        <p class="subtitle">Visual breakdown of your expenses across categories, days, and months</p>
+    </div>
+</div>
+
+<!-- ========== INSIGHT KPI STRIP ========== -->
+<div class="reports-kpi-grid">
+    <div class="card">
+        <div class="card-top">
+            <span class="card-label">This Month Total</span>
+        </div>
+        <div class="card-amount">₹{{ month_total|inr }}</div>
+        <div class="card-footer"><span class="card-meta">Daily avg ₹{{ daily_avg|inr }}</span></div>
+    </div>
+
+    <div class="card">
+        <div class="card-top">
+            <span class="card-label">6-Month Average</span>
+        </div>
+        <div class="card-amount">₹{{ six_month_avg|inr }}</div>
+        <div class="card-footer"><span class="card-meta">Monthly baseline</span></div>
+    </div>
+
+    <div class="card">
+        <div class="card-top">
+            <span class="card-label">Top Category</span>
+        </div>
+        {% if top_category %}
+            <div class="card-amount" style="font-size: 1.2rem; padding-top: 0.2rem;">{{ top_category[0] }}</div>
+            <div class="card-footer"><span class="card-meta">₹{{ top_category[1]|inr }} spent</span></div>
+        {% else %}
+            <div class="card-amount" style="font-size: 1.2rem; color: var(--ink-muted);">—</div>
+            <div class="card-footer"><span class="card-meta">No data yet</span></div>
+        {% endif %}
     </div>
 </div>
 
@@ -16,9 +49,9 @@
     <div class="highlight-left">
         <span class="highlight-label">Largest Expense This Month</span>
         <span class="highlight-title">{{ highest_expense.title }}</span>
-        <span class="highlight-meta">{{ highest_expense.category }} &middot; {{ highest_expense.date }}</span>
+        <span class="highlight-meta">{{ highest_expense.category }} &middot; {{ highest_expense.date|pretty_date }}</span>
     </div>
-    <div class="highlight-amount">₹{{ "%.2f"|format(highest_expense.amount) }}</div>
+    <div class="highlight-amount">₹{{ highest_expense.amount|inr }}</div>
 </div>
 {% endif %}
 
@@ -57,38 +90,69 @@
 
 {% block scripts %}
 <script>
-    // Refined muted palette matching the ledger theme
-    const palette = [
-        '#0F172A', '#059669', '#334155', '#0D9488',
-        '#475569', '#D97706', '#64748B', '#2563EB',
-        '#94A3B8', '#DC2626'
-    ];
+    const categoryColors = {
+        'Food & Dining': '#F97316',
+        'Transportation': '#3B82F6',
+        'Shopping': '#EC4899',
+        'Entertainment': '#8B5CF6',
+        'Bills & Utilities': '#EAB308',
+        'Education': '#06B6D4',
+        'Health': '#10B981',
+        'Groceries': '#84CC16',
+        'Recharge & Subscriptions': '#6366F1',
+        'Others': '#64748B'
+    };
 
+    function getThemeTokens() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        return {
+            text: isDark ? '#A1A1AA' : '#64748B',
+            grid: isDark ? '#27272A' : '#F1F5F9',
+            surface: isDark ? '#111114' : '#FFFFFF',
+            brand: isDark ? '#818CF8' : '#4F46E5',
+            brandFill: isDark ? 'rgba(129, 140, 248, 0.16)' : 'rgba(79, 70, 229, 0.10)',
+            bar: isDark ? '#818CF8' : '#0F172A'
+        };
+    }
+
+    const tokens = getThemeTokens();
     Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
-    Chart.defaults.color = '#71717A';
+    Chart.defaults.color = tokens.text;
 
-    // Category Doughnut Chart
+    const rupeeTooltip = {
+        callbacks: {
+            label: (ctx) => {
+                const val = ctx.parsed.y !== undefined ? ctx.parsed.y : ctx.parsed;
+                return ` ₹${Number(val).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            }
+        }
+    };
+
+    const charts = [];
+
     {% if category_summary %}
     const categoryData = {{ category_summary | tojson }};
     const categoryLabels = Object.keys(categoryData);
     const categoryValues = Object.values(categoryData);
 
-    new Chart(document.getElementById('categoryChart'), {
+    charts.push(new Chart(document.getElementById('categoryChart'), {
         type: 'doughnut',
         data: {
             labels: categoryLabels,
             datasets: [{
                 data: categoryValues,
-                backgroundColor: palette.slice(0, categoryLabels.length),
+                backgroundColor: categoryLabels.map(l => categoryColors[l] || '#64748B'),
                 borderWidth: 2,
-                borderColor: '#FFFFFF'
+                borderColor: tokens.surface,
+                hoverOffset: 6
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '66%',
+            cutout: '68%',
             plugins: {
+                tooltip: rupeeTooltip,
                 legend: {
                     position: 'bottom',
                     labels: {
@@ -101,21 +165,21 @@
                 }
             }
         }
-    });
+    }));
     {% endif %}
 
-    // Daily Spending Bar Chart
     {% if daily_totals %}
     const dailyData = {{ daily_totals | tojson }};
-    new Chart(document.getElementById('dailyChart'), {
+    charts.push(new Chart(document.getElementById('dailyChart'), {
         type: 'bar',
         data: {
             labels: dailyData.map(d => d.day),
             datasets: [{
-                label: 'Spent (₹)',
+                label: 'Spent',
                 data: dailyData.map(d => d.total),
-                backgroundColor: '#0F172A',
-                borderRadius: 3
+                backgroundColor: tokens.bar,
+                borderRadius: 4,
+                maxBarThickness: 18
             }]
         },
         options: {
@@ -124,7 +188,7 @@
             scales: {
                 y: {
                     beginAtZero: true,
-                    grid: { color: '#F4F4F5' },
+                    grid: { color: tokens.grid },
                     border: { display: false }
                 },
                 x: {
@@ -134,27 +198,27 @@
                 }
             },
             plugins: {
-                legend: { display: false }
+                legend: { display: false },
+                tooltip: rupeeTooltip
             }
         }
-    });
+    }));
     {% endif %}
 
-    // Monthly Trend Line Chart
     const monthlyData = {{ monthly_data | tojson }};
-    new Chart(document.getElementById('monthlyChart'), {
+    charts.push(new Chart(document.getElementById('monthlyChart'), {
         type: 'line',
         data: {
             labels: monthlyData.map(d => d.month),
             datasets: [{
-                label: 'Monthly Spending (₹)',
+                label: 'Monthly Spending',
                 data: monthlyData.map(d => d.total),
-                borderColor: '#0F172A',
-                backgroundColor: 'rgba(15, 23, 42, 0.06)',
-                borderWidth: 2,
+                borderColor: tokens.brand,
+                backgroundColor: tokens.brandFill,
+                borderWidth: 2.5,
                 fill: true,
-                tension: 0.3,
-                pointBackgroundColor: '#0F172A',
+                tension: 0.35,
+                pointBackgroundColor: tokens.brand,
                 pointRadius: 4,
                 pointHoverRadius: 6
             }]
@@ -165,7 +229,7 @@
             scales: {
                 y: {
                     beginAtZero: true,
-                    grid: { color: '#F4F4F5' },
+                    grid: { color: tokens.grid },
                     border: { display: false }
                 },
                 x: {
@@ -174,9 +238,30 @@
                 }
             },
             plugins: {
-                legend: { display: false }
+                legend: { display: false },
+                tooltip: rupeeTooltip
             }
         }
+    }));
+
+    // Update chart colors when theme toggles
+    window.addEventListener('ledger:themechange', () => {
+        const t = getThemeTokens();
+        Chart.defaults.color = t.text;
+        charts.forEach(chart => {
+            if (chart.config.type === 'doughnut') {
+                chart.data.datasets[0].borderColor = t.surface;
+            } else if (chart.config.type === 'bar') {
+                chart.data.datasets[0].backgroundColor = t.bar;
+                chart.options.scales.y.grid.color = t.grid;
+            } else if (chart.config.type === 'line') {
+                chart.data.datasets[0].borderColor = t.brand;
+                chart.data.datasets[0].backgroundColor = t.brandFill;
+                chart.data.datasets[0].pointBackgroundColor = t.brand;
+                chart.options.scales.y.grid.color = t.grid;
+            }
+            chart.update();
+        });
     });
 </script>
 {% endblock %}
