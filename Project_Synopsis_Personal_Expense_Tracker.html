@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Project Synopsis — Personal Expense Tracker (Ledger)</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 0.95in 0.95in 0.95in 0.95in;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Times New Roman", Times, Georgia, serif;
+            font-size: 12pt;
+            line-height: 1.55;
+            color: #000000;
+            margin: 0;
+            padding: 0;
+        }
+
+        .page {
+            page-break-after: always;
+            min-height: 9.2in;
+        }
+
+        .page:last-child {
+            page-break-after: auto;
+        }
+
+        /* Cover Page */
+        .cover {
+            display: block;
+            text-align: center;
+            padding-top: 0.35in;
+        }
+
+        .cover-top {
+            text-align: center;
+            width: 100%;
+        }
+
+        .cover-top p {
+            margin: 0.42rem 0;
+            font-size: 14pt;
+            text-align: center;
+        }
+
+        .cover-footer p {
+            text-align: center;
+        }
+
+        .cover-title {
+            font-size: 16pt;
+            font-weight: bold;
+            margin: 0.7rem 0 !important;
+        }
+
+        .cover-degree {
+            font-size: 16pt;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            margin-top: 0.6rem !important;
+        }
+
+        .cover-people {
+            display: table;
+            width: 100%;
+            text-align: left;
+            margin: 2.1in 0 1.8in 0;
+            font-size: 12.5pt;
+        }
+
+        .cover-people > div {
+            display: table-cell;
+            width: 50%;
+            vertical-align: top;
+        }
+
+        .cover-people > div:last-child {
+            padding-left: 25%;
+        }
+
+        .cover-people h4 {
+            margin: 0 0 0.35rem 0;
+            font-size: 12.5pt;
+            font-weight: bold;
+        }
+
+        .cover-people p {
+            margin: 0.15rem 0;
+            text-align: left;
+        }
+
+        .cover-footer {
+            margin-top: 0.5in;
+            text-align: center;
+        }
+
+        .cover-college {
+            font-size: 14pt;
+            font-weight: bold;
+            margin: 0.2rem 0;
+        }
+
+        .cover-affil {
+            font-size: 11.5pt;
+            font-weight: bold;
+            margin: 0.35rem 0 0 0;
+        }
+
+        /* Section Headings */
+        h1.section-title {
+            text-align: center;
+            font-size: 15pt;
+            font-weight: bold;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            margin: 0 0 1.4rem 0;
+            letter-spacing: 0.3px;
+        }
+
+        h2.sub-heading {
+            font-size: 12pt;
+            font-weight: bold;
+            margin: 1.1rem 0 0.45rem 0;
+        }
+
+        p {
+            margin: 0 0 0.85rem 0;
+            text-align: justify;
+        }
+
+        ol, ul {
+            margin: 0.4rem 0 0.9rem 1.4rem;
+            padding: 0;
+        }
+
+        li {
+            margin-bottom: 0.55rem;
+            text-align: justify;
+        }
+
+        .flow-box {
+            margin-top: 1rem;
+            font-size: 11.5pt;
+        }
+
+        .ref-url {
+            color: #1155CC;
+            text-decoration: underline;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER PAGE ==================== -->
+<section class="page cover">
+    <div class="cover-top">
+        <p><strong>A</strong></p>
+        <p style="font-size: 15pt;">Project Synopsis</p>
+        <p>On</p>
+        <p class="cover-title">Personal Expense Tracker (Ledger)</p>
+        <p style="margin-top: 0.9rem;">Submitted in the partial fulfillment for the requirement for<br>the award of</p>
+        <p>Bachelor</p>
+        <p>In</p>
+        <p class="cover-degree">COMPUTER APPLICATIONS</p>
+    </div>
+
+    <div class="cover-people">
+        <div>
+            <h4>Guided By:</h4>
+            <p>[Faculty Guide Name]</p>
+        </div>
+        <div>
+            <h4>Submitted by</h4>
+            <p>Prakhar</p>
+        </div>
+    </div>
+
+    <div class="cover-footer">
+        <p class="cover-college">Kunwar Satyavira College of Engineering &amp; Management,<br>Bijnor</p>
+        <p class="cover-affil">Affiliated to AKTU, Lucknow || 2026-27</p>
+    </div>
+</section>
+
+<!-- ==================== PAGE 2: INTRODUCTION ==================== -->
+<section class="page">
+    <h1 class="section-title">INTRODUCTION</h1>
+    <p>
+        This project, the <strong>Personal Expense Tracker (Ledger)</strong>, is a web-based financial management
+        application designed to simplify and automate daily expense tracking. The user records each transaction
+        by entering a title, amount (in ₹), date, category, and an optional note. The application stores every
+        entry in a structured JSON file, computes monthly and all-time totals automatically, and presents clear
+        spending breakdowns across ten predefined categories.
+    </p>
+    <p>
+        The application is built with <strong>Python (Flask)</strong> for backend routing and calculations,
+        <strong>HTML5</strong> and <strong>Jinja2</strong> templates for page structure, a custom <strong>CSS3</strong>
+        design system supporting both Light and Dark themes, and <strong>JavaScript (ES6)</strong> alongside
+        <strong>Chart.js</strong> for interactive analytics. It uses lightweight file-based JSON persistence
+        (<code>data/expenses.json</code>) and requires no external database server, making it fast, portable, and
+        easy to run on any desktop or mobile browser.
+    </p>
+    <p>
+        The main aim of the project is to give students and individuals a clean, accurate, and user-friendly tool
+        to monitor their personal cashflow, search and edit past entries, export records to CSV, and visualize
+        spending habits through interactive charts. The remainder of this synopsis describes the objectives,
+        problem statement, proposed solution, system architecture, prototype, technology stack, key features,
+        future enhancements, conclusion, and references.
+    </p>
+</section>
+
+<!-- ==================== PAGE 3: OBJECTIVES ==================== -->
+<section class="page">
+    <h1 class="section-title">OBJECTIVES</h1>
+    <p>The main objectives of the <strong>Personal Expense Tracker (Ledger)</strong> project are:</p>
+    <ol>
+        <li>
+            <strong>To automate personal expense tracking.</strong> Replace manual notebooks and mental estimates
+            with an instant, structured digital ledger that computes monthly and cumulative totals automatically.
+        </li>
+        <li>
+            <strong>To categorize spending clearly.</strong> Organize every transaction into ten practical categories
+            (Food &amp; Dining, Transportation, Shopping, Entertainment, Bills &amp; Utilities, Education, Health,
+            Groceries, Recharge &amp; Subscriptions, and Others) to reveal where money is spent.
+        </li>
+        <li>
+            <strong>To provide real-time financial insights.</strong> Display key performance indicators including
+            current month spending, month-over-month percentage change, daily average, top category, and all-time total.
+        </li>
+        <li>
+            <strong>To visualize spending patterns.</strong> Render interactive Doughnut, Daily Bar, and 6-Month Trend
+            Line charts using Chart.js so users can identify trends and peak spending days at a glance.
+        </li>
+        <li>
+            <strong>To support full transaction management.</strong> Allow users to search by keyword, filter by
+            category or month, sort by date or amount, edit existing entries, and delete records safely with confirmation.
+        </li>
+        <li>
+            <strong>To enable portable data export.</strong> Provide one-click CSV export so users can open their
+            expense records in Microsoft Excel or Google Sheets for further reporting.
+        </li>
+        <li>
+            <strong>To deliver a responsive, zero-setup web application.</strong> Combine Flask, JSON storage, and
+            a modern Light/Dark UI that works seamlessly on desktops, tablets, and mobile devices without database setup.
+        </li>
+    </ol>
+</section>
+
+<!-- ==================== PAGE 4: PROBLEM STATEMENT ==================== -->
+<section class="page">
+    <h1 class="section-title">PROBLEM STATEMENT</h1>
+    <p>
+        Students and young professionals frequently need to monitor their daily expenses to stay within a monthly
+        budget, manage recurring recharges or bills, and avoid unexpected cash shortages at the end of the month.
+        However, keeping track of frequent small and large payments across cash and digital wallets is difficult
+        without a dedicated tool.
+    </p>
+    <p>Many individuals still rely on memory, paper notes, or basic spreadsheets, which leads to several problems:</p>
+    <ol>
+        <li>
+            <strong>Time-consuming manual tracking.</strong> Writing down expenses and manually summing totals at
+            the end of the week or month requires repetitive effort.
+        </li>
+        <li>
+            <strong>Prone to calculation errors.</strong> Missing a single entry or miscalculating category totals
+            distorts the monthly budget picture.
+        </li>
+        <li>
+            <strong>Lack of category visibility.</strong> Raw lists of transactions do not show which categories
+            (such as Food &amp; Dining or Subscriptions) consume the largest share of monthly spending.
+        </li>
+        <li>
+            <strong>Difficulty in searching and editing.</strong> Finding a specific past transaction or correcting an
+            incorrect amount in paper logs or cluttered notes is slow and error-prone.
+        </li>
+        <li>
+            <strong>Heavy or ad-filled alternatives.</strong> Existing spreadsheet templates require manual formula
+            setup, while many third-party apps demand cloud accounts, intrusive permissions, or display advertisements.
+        </li>
+    </ol>
+    <p>
+        There is therefore a clear need for a lightweight, privacy-friendly, and visually refined web application
+        that records expenses quickly, categorizes them automatically, and provides instant analytical charts.
+    </p>
+</section>
+
+<!-- ==================== PAGE 5: PROPOSED SOLUTION ==================== -->
+<section class="page">
+    <h1 class="section-title">PROPOSED SOLUTION</h1>
+    <p>
+        To overcome the limitations of manual expense tracking, this project proposes <strong>Ledger</strong>, a
+        web-based Personal Expense Tracker built with Python (Flask) and local JSON persistence. It provides an
+        intuitive interface for recording, managing, and analyzing daily expenses without requiring an external database.
+    </p>
+    <h2 class="sub-heading">How the Proposed System Works</h2>
+    <ol>
+        <li>
+            <strong>Input.</strong> The user enters the expense title, amount (with quick-increment chips such as
+            +₹50, +₹100, +₹250, +₹500, and +₹1,000), date, selects one of ten visual category pills, and optionally adds a note.
+        </li>
+        <li>
+            <strong>Validation &amp; Storage.</strong> The Flask backend validates required fields and positive numeric
+            amounts, assigns a unique 8-character UUID identifier and timestamp, and saves the entry to
+            <code>data/expenses.json</code>.
+        </li>
+        <li>
+            <strong>Aggregation &amp; KPIs.</strong> Helper functions compute current-month totals, previous-month
+            comparisons, daily averages, top spending categories, and category percentage shares for the Overview dashboard.
+        </li>
+        <li>
+            <strong>Search, Filter &amp; Modification.</strong> On the History page, users can search by keyword, filter
+            by category or month, sort by date or amount, edit any transaction via an inline modal, or delete entries safely.
+        </li>
+        <li>
+            <strong>Visualization.</strong> The Reports page fetches aggregated data and renders interactive Chart.js
+            Doughnut, Daily Spending Bar, and 6-Month Trend Line charts.
+        </li>
+        <li>
+            <strong>Export.</strong> Users can download their entire sorted expense ledger as a CSV file with one click.
+        </li>
+    </ol>
+</section>
+
+<!-- ==================== PAGE 6: SYSTEM ARCHITECTURE / WORKFLOW ==================== -->
+<section class="page">
+    <h1 class="section-title">SYSTEM ARCHITECTURE / WORKFLOW</h1>
+    <p>
+        The <strong>Personal Expense Tracker</strong> follows a clean, modular three-layer web architecture powered
+        by Flask, separating user interface presentation, server-side business logic, and file-based data persistence.
+    </p>
+    <h2 class="sub-heading">Three Layers:</h2>
+    <ol>
+        <li>
+            <strong>Presentation Layer:</strong> Jinja2 HTML5 templates (<code>base.html</code>, <code>index.html</code>,
+            <code>add.html</code>, <code>history.html</code>, <code>reports.html</code>), a custom CSS3 design system
+            (<code>style.css</code>) with Light and Dark modes, and ES6 JavaScript (<code>script.js</code>) plus Chart.js
+            for interactive modals, theme switching, and charts.
+        </li>
+        <li>
+            <strong>Application Layer:</strong> Python Flask (<code>app.py</code>) handles HTTP routes (<code>/</code>,
+            <code>/add</code>, <code>/history</code>, <code>/edit/&lt;id&gt;</code>, <code>/delete/&lt;id&gt;</code>,
+            <code>/reports</code>, <code>/export</code>, and <code>/api/chart-data</code>), form validation, and custom
+            formatting filters. Utility functions in <code>helpers.py</code> perform monthly, daily, and category aggregations.
+        </li>
+        <li>
+            <strong>Data Layer:</strong> A structured JSON file (<code>data/expenses.json</code>) stores each transaction
+            as <code>{ id, title, amount, category, date, note, created_at }</code>, while generated CSV reports are
+            written to the <code>exports/</code> directory.
+        </li>
+    </ol>
+    <div class="flow-box">
+        <h2 class="sub-heading">FLOW :</h2>
+        <p style="text-align: left;">
+            User &rarr; HTML/CSS/JS UI &rarr; Flask Routes (<code>app.py</code>) &rarr; Helper Logic (<code>helpers.py</code>)
+            &rarr; JSON Storage (<code>expenses.json</code>) &rarr; Dashboard &amp; Chart.js Output
+        </p>
+    </div>
+</section>
+
+<!-- ==================== PAGE 7: PROTOTYPE/SCREENSHOTS SECTION ==================== -->
+<section class="page">
+    <h1 class="section-title">PROTOTYPE/SCREENSHOTS SECTION</h1>
+    <p>
+        The prototype of the <strong>Personal Expense Tracker (Ledger)</strong> is a complete multi-page Flask web
+        application with a cohesive navigation bar, Light/Dark theme toggle, and responsive mobile bottom navigation.
+        Every feature described in this synopsis is implemented and ready to use in the browser.
+    </p>
+    <h2 class="sub-heading">Prototype Description</h2>
+    <p>The application consists of four primary screens:</p>
+    <ol>
+        <li>
+            <strong>Overview Dashboard (<code>/</code>):</strong> Displays four KPI summary cards (This Month with
+            month-over-month trend badge, Daily Average, All-Time Spent, and Top Category), a color-coded Spending by
+            Category breakdown with percentage progress bars, and a Recent Transactions list.
+        </li>
+        <li>
+            <strong>New Expense Page (<code>/add</code>):</strong> Features a structured entry card with title input,
+            ₹-prefixed amount field with quick-increment chips (+₹50 to +₹1,000), date picker defaulted to today,
+            a 10-category visual pill selector, optional note field, and a Smart Entry Tips panel.
+        </li>
+        <li>
+            <strong>Expense History Page (<code>/history</code>):</strong> Provides a live search bar (keyboard shortcut
+            <code>/</code>), Category, Month, and Sort dropdowns, a filtered total strip, an interactive transaction
+            table with Edit and Delete modals, and a one-click Export CSV button.
+        </li>
+        <li>
+            <strong>Spending Reports Page (<code>/reports</code>):</strong> Highlights the monthly total, 6-month
+            average, top category, and largest single expense, followed by three interactive Chart.js visualizations
+            (Category Doughnut, Daily Spending Bar, and 6-Month Monthly Trend Line).
+        </li>
+    </ol>
+</section>
+
+<!-- ==================== PAGE 8: TECHNOLOGY STACK ==================== -->
+<section class="page">
+    <h1 class="section-title">TECHNOLOGY STACK</h1>
+    <h2 class="sub-heading">Tech Stack</h2>
+
+    <h2 class="sub-heading">Backend</h2>
+    <ul>
+        <li>Python 3.8+ for core application logic and calculations</li>
+        <li>Flask (&ge; 3.0.0) lightweight web framework for routing, Jinja2 templating, and APIs</li>
+    </ul>
+
+    <h2 class="sub-heading">Frontend</h2>
+    <ul>
+        <li>HTML5 &amp; Jinja2 templates for semantic page structure</li>
+        <li>CSS3 custom design system with CSS variables, Light/Dark themes, and responsive layout</li>
+        <li>JavaScript (ES6) for modals, theme persistence, quick-entry interactions, and toast notifications</li>
+        <li>Chart.js (4.4.0) for interactive Doughnut, Bar, and Line charts; Google Fonts (Inter) for typography</li>
+    </ul>
+
+    <h2 class="sub-heading">Storage &amp; Export</h2>
+    <ul>
+        <li>JSON file storage (<code>data/expenses.json</code>) — zero database setup required</li>
+        <li>Python <code>csv</code> module for exporting formatted spreadsheets to <code>exports/</code></li>
+    </ul>
+
+    <h2 class="sub-heading">Tools &amp; Requirements</h2>
+    <ul>
+        <li>VS Code for development; Chrome, Edge, or Firefox for testing; Git and GitHub for version control</li>
+        <li>Any computer with Python 3.8+ installed (<code>pip install -r requirements.txt</code>)</li>
+    </ul>
+</section>
+
+<!-- ==================== PAGE 9: KEY FEATURES ==================== -->
+<section class="page">
+    <h1 class="section-title">KEY FEATURES</h1>
+    <ol>
+        <li>
+            <strong>Real-time KPI dashboard.</strong> Displays monthly total, month-over-month percentage change,
+            daily average, all-time spending, and top category automatically.
+        </li>
+        <li>
+            <strong>Ten color-coded categories.</strong> Organizes expenses into distinct categories with consistent
+            color badges and progress bars across the dashboard, history table, and charts.
+        </li>
+        <li>
+            <strong>Smart expense entry.</strong> Visual category pills and quick-amount chips (+₹50, +₹100, +₹250,
+            +₹500, +₹1,000) speed up daily transaction logging.
+        </li>
+        <li>
+            <strong>Search, filter, and sort.</strong> Filter transactions by category or month, search by keyword
+            using the <code>/</code> shortcut, and sort by date or amount.
+        </li>
+        <li>
+            <strong>Inline edit and safe delete modals.</strong> Update any existing transaction without re-entering it,
+            and confirm deletions in a clean modal dialog.
+        </li>
+        <li>
+            <strong>Interactive Chart.js analytics.</strong> View category distribution, daily spending bars, and a
+            6-month spending trend line with ₹-formatted tooltips.
+        </li>
+        <li>
+            <strong>One-click CSV export.</strong> Download all recorded expenses as a clean CSV file for Excel or
+            Google Sheets.
+        </li>
+        <li>
+            <strong>Light and Dark mode.</strong> Persistent theme toggle (keyboard shortcut <code>T</code>) with
+            automatic chart color synchronization.
+        </li>
+        <li>
+            <strong>Responsive &amp; database-free.</strong> Adapts cleanly to desktop and mobile screens with bottom
+            navigation and requires no external database server.
+        </li>
+    </ol>
+</section>
+
+<!-- ==================== PAGE 10: FUTURE ENHANCEMENTS ==================== -->
+<section class="page">
+    <h1 class="section-title">FUTURE ENHANCEMENTS</h1>
+    <ol>
+        <li>
+            <strong>Monthly budget limits and alerts.</strong> Allow users to set overall or per-category monthly
+            budgets and display visual warnings when approaching limits.
+        </li>
+        <li>
+            <strong>Recurring expenses automation.</strong> Automatically log fixed monthly payments such as rent,
+            broadband, and mobile recharges on scheduled dates.
+        </li>
+        <li>
+            <strong>User authentication and multi-user profiles.</strong> Add secure login and registration so multiple
+            users can maintain separate personal ledgers.
+        </li>
+        <li>
+            <strong>Database migration (SQLite / PostgreSQL).</strong> Transition from JSON file storage to a relational
+            database for larger transaction volumes and concurrent access.
+        </li>
+        <li>
+            <strong>Receipt upload and OCR scanning.</strong> Extract title, date, and amount automatically from
+            uploaded bills or UPI payment screenshots.
+        </li>
+        <li>
+            <strong>PDF monthly statement export.</strong> Generate downloadable monthly expense summary statements in
+            PDF format alongside CSV export.
+        </li>
+        <li>
+            <strong>Multi-currency support.</strong> Allow switching between ₹ (INR), $ (USD), € (EUR), and other
+            currencies with automatic formatting.
+        </li>
+        <li>
+            <strong>Progressive Web App (PWA) &amp; offline mode.</strong> Enable mobile installation and offline
+            expense logging with background sync.
+        </li>
+        <li>
+            <strong>AI-powered spending insights.</strong> Provide personalized monthly savings tips and anomaly
+            detection based on historical spending patterns.
+        </li>
+    </ol>
+</section>
+
+<!-- ==================== PAGE 11: CONCLUSION ==================== -->
+<section class="page">
+    <h1 class="section-title">CONCLUSION</h1>
+    <p>
+        The <strong>Personal Expense Tracker (Ledger)</strong> provides a practical, accurate, and visually refined
+        solution for managing personal finances. By combining a clean Python (Flask) backend with structured JSON
+        storage, it eliminates the manual effort and calculation errors associated with paper notebooks and complex
+        spreadsheets.
+    </p>
+    <p>
+        Through its Overview dashboard, quick-entry form, searchable and editable History table, one-click CSV
+        export, and interactive Chart.js reports, users gain complete visibility into their daily and monthly
+        spending habits. The inclusion of persistent Light and Dark themes along with responsive mobile navigation
+        ensures a modern, comfortable user experience across all devices.
+    </p>
+    <p>
+        Overall, the project successfully meets its objectives as a lightweight, self-contained BCA Final Year Project
+        and establishes a strong foundation for future enhancements such as budget alerts, recurring transactions,
+        user authentication, and database integration.
+    </p>
+</section>
+
+<!-- ==================== PAGE 12: REFERENCES ==================== -->
+<section class="page">
+    <h1 class="section-title">REFERENCES</h1>
+
+    <h2 class="sub-heading">Web &amp; Backend Technologies</h2>
+    <ol>
+        <li>
+            Pallets Projects. <em>Flask Web Development Documentation</em>.<br>
+            <span class="ref-url">https://flask.palletsprojects.com/</span>
+        </li>
+        <li>
+            Python Software Foundation. <em>Python 3 Standard Library Documentation</em>.<br>
+            <span class="ref-url">https://docs.python.org/3/</span>
+        </li>
+        <li>
+            Mozilla Developer Network (MDN). <em>HTML, CSS &amp; JavaScript Web Docs</em>.<br>
+            <span class="ref-url">https://developer.mozilla.org/</span>
+        </li>
+        <li>
+            Chart.js Contributors. <em>Chart.js Documentation (v4.4)</em>.<br>
+            <span class="ref-url">https://www.chartjs.org/docs/</span>
+        </li>
+        <li>
+            Google Fonts. <em>Inter Typeface Family</em>.<br>
+            <span class="ref-url">https://fonts.google.com/specimen/Inter</span>
+        </li>
+    </ol>
+
+    <h2 class="sub-heading">Tools</h2>
+    <ol start="6">
+        <li>
+            Microsoft. <em>Visual Studio Code Documentation</em>.<br>
+            <span class="ref-url">https://code.visualstudio.com/docs</span>
+        </li>
+        <li>
+            GitHub. <em>GitHub Docs</em>.<br>
+            <span class="ref-url">https://docs.github.com/</span>
+        </li>
+    </ol>
+</section>
+
+</body>
+</html>
